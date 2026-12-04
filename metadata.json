@@ -1,0 +1,6 @@
+{
+  "name": "Horney4Selection",
+  "description": "Gamified banking exam preparation RPG featuring Selection Capsule (SC) economy, Liquid Glass & Pitch-Black OLED themes, 60fps focus hourglasses, Day 0-30 spaced-repetition vocabulary battles, Google Sheets sync, and Gemini strategy intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

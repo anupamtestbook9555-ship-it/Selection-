@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Master aspirant RPG profile, spendable SC wallet, permanent XP rank, streak, alarm, and theme settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobileNumber": { "type": "string", "maxLength": 24 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "targetExam": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "scBalance": { "type": "number" },
+        "lifetimeScEarned": { "type": "number" },
+        "lifetimeScSpent": { "type": "number" },
+        "totalXp": { "type": "number" },
+        "rankTitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "streakDays": { "type": "number" },
+        "streakShields": { "type": "number" },
+        "comboCount": { "type": "number" },
+        "lastComboAt": { "type": "number" },
+        "completedHabitIdsToday": { "type": "array" },
+        "dailyAllClearDate": { "type": "string", "maxLength": 20 },
+        "alarmEnabled": { "type": "boolean" },
+        "themePreset": {
+          "type": "string",
+          "enum": [
+            "liquid-frost",
+            "warm-daylight",
+            "midnight-aurora",
+            "deep-focus",
+            "pitch-black",
+            "emerald-canopy",
+            "monsoon-mist",
+            "cosmic-nebula",
+            "zen-terracotta"
+          ]
+        },
+        "themeSubMode": {
+          "type": "string",
+          "enum": ["original", "light", "dark"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "targetExam",
+        "scBalance",
+        "totalXp",
+        "rankTitle",
+        "streakDays",
+        "streakShields",
+        "comboCount",
+        "lastComboAt",
+        "dailyAllClearDate",
+        "themePreset",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Daily banking exam study habit with custom SC reward weight and soft-delete fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectId": {
+          "type": "string",
+          "enum": ["quant", "vocab", "grammar", "english", "ga", "reasoning"]
+        },
+        "topic": { "type": "string", "maxLength": 120 },
+        "scReward": { "type": "number" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly"] },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subjectId", "topic", "scReward", "frequency", "isDeleted", "deletedAt", "createdAt"]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Idempotent composite key log (${dateKey}_${habitId}) preventing duplicate habit SC farming.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "habitId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "scAwarded": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "habitId", "dateKey", "scAwarded", "completedAt"]
+    },
+    "ScLedgerEntry": {
+      "title": "ScLedgerEntry",
+      "description": "Immutable Selection Capsule audit ledger entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["EARN", "SPEND", "REVOKE"] },
+        "source": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "amount": { "type": "number" },
+        "refId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "type", "source", "amount", "refId", "note", "createdAt"]
+    },
+    "VocabWord": {
+      "title": "VocabWord",
+      "description": "Bilingual vocabulary bank entry with Day 0-30 spaced-repetition schedule.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "word": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phonetic": { "type": "string", "maxLength": 80 },
+        "hindi": { "type": "string", "maxLength": 160 },
+        "english": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "example": { "type": "string", "maxLength": 400 },
+        "pos": { "type": "string", "maxLength": 40 },
+        "synonyms": { "type": "string", "maxLength": 200 },
+        "antonyms": { "type": "string", "maxLength": 200 },
+        "mnemonic": { "type": "string", "maxLength": 300 },
+        "examTag": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "number" },
+        "nextReview": { "type": "string", "maxLength": 20 },
+        "lastRewardCycle": { "type": "string", "maxLength": 20 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "word",
+        "phonetic",
+        "hindi",
+        "english",
+        "example",
+        "pos",
+        "synonyms",
+        "antonyms",
+        "mnemonic",
+        "examTag",
+        "stage",
+        "nextReview",
+        "lastRewardCycle",
+        "isDeleted",
+        "deletedAt",
+        "createdAt"
+      ]
+    },
+    "SyllabusTopic": {
+      "title": "SyllabusTopic",
+      "description": "Color-synchronized banking syllabus chapter entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["quant", "vocab", "grammar", "english", "ga", "reasoning"]
+        },
+        "chapter": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": {
+          "type": "string",
+          "enum": ["Not Started", "In Progress", "Practiced", "Revised"]
+        },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "subjectId", "chapter", "status", "priority", "targetDate", "isDeleted", "deletedAt", "createdAt"]
+    },
+    "MockTestRecord": {
+      "title": "MockTestRecord",
+      "description": "Sectional or full-length mock test log awarding SC boosters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testType": { "type": "string", "enum": ["SECTIONAL", "FULL_MOCK"] },
+        "mockTier": { "type": "string", "enum": ["SECTIONAL", "PRELIMS", "MAINS"] },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examCategory": { "type": "string", "maxLength": 40 },
+        "topicTag": { "type": "string", "maxLength": 80 },
+        "subjectId": { "type": "string", "maxLength": 32 },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "percentile": { "type": "number" },
+        "scEarned": { "type": "number" },
+        "takenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "testType",
+        "mockTier",
+        "examTitle",
+        "subjectId",
+        "score",
+        "maxScore",
+        "accuracy",
+        "percentile",
+        "scEarned",
+        "takenAt"
+      ]
+    },
+    "ShopPass": {
+      "title": "ShopPass",
+      "description": "Purchased leisure pass in inventory, active countdown, or consumed state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["REELS", "GAMING", "MOVIE", "BREAK", "SHIELD"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "durationMinutes": { "type": "number" },
+        "scCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["INVENTORY", "ACTIVE", "CONSUMED"] },
+        "activatedAt": { "type": "number" },
+        "expiresAt": { "type": "number" },
+        "purchasedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "category",
+        "label",
+        "durationMinutes",
+        "scCost",
+        "status",
+        "activatedAt",
+        "expiresAt",
+        "purchasedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped aspirant master profile and SC/XP state."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User's daily study habits."
+    },
+    "/users/{userId}/habitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "Deterministic daily habit completion logs."
+    },
+    "/users/{userId}/scLedger/{txId}": {
+      "schema": { "$ref": "#/entities/ScLedgerEntry" },
+      "description": "Immutable SC transaction audit trail."
+    },
+    "/users/{userId}/vocab/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabWord" },
+      "description": "Bilingual vocabulary bank for Day 0-30 spaced repetition."
+    },
+    "/users/{userId}/syllabus/{topicId}": {
+      "schema": { "$ref": "#/entities/SyllabusTopic" },
+      "description": "Color-synchronized banking syllabus topics."
+    },
+    "/users/{userId}/tests/{testId}": {
+      "schema": { "$ref": "#/entities/MockTestRecord" },
+      "description": "Sectional and full-length mock test records."
+    },
+    "/users/{userId}/shopPasses/{passId}": {
+      "schema": { "$ref": "#/entities/ShopPass" },
+      "description": "Leisure passes purchased in the Shop."
+    }
+  }
+}
